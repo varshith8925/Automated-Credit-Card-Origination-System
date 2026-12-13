@@ -83,6 +83,7 @@ class ApplicationServiceTest {
 
     @Test
     void rejectsWithoutIssuingCard() {
+        when(virtualCardRepository.existsByApplication_EmailIgnoreCase("john@example.com")).thenReturn(false);
         stubApplicationSave();
 
         ApplicationResponse response = applicationService.apply(request(90000, 500));
@@ -90,11 +91,13 @@ class ApplicationServiceTest {
         assertEquals(ApplicationStatus.REJECTED, response.status());
         assertNotNull(response.rejectionReason());
         assertNull(response.cardId());
-        verifyNoInteractions(virtualCardRepository);
+        verify(virtualCardRepository).existsByApplication_EmailIgnoreCase("john@example.com");
+        verify(virtualCardRepository, never()).save(any(VirtualCard.class));
     }
 
     @Test
     void blocksDuplicateApprovedApplication() {
+        when(virtualCardRepository.existsByApplication_EmailIgnoreCase("john@example.com")).thenReturn(false);
         when(applicationRepository.existsByNationalIdAndStatus("AB123456", ApplicationStatus.APPROVED))
                 .thenReturn(true);
 
@@ -102,6 +105,19 @@ class ApplicationServiceTest {
                 () -> applicationService.apply(request(90000, 750)));
 
         verify(applicationRepository, never()).saveAndFlush(any());
-        verifyNoInteractions(virtualCardRepository);
+        verify(virtualCardRepository).existsByApplication_EmailIgnoreCase("john@example.com");
+        verify(virtualCardRepository, never()).save(any(VirtualCard.class));
+    }
+
+    @Test
+    void blocksIssuingAnotherCardForTheSameEmail() {
+        when(virtualCardRepository.existsByApplication_EmailIgnoreCase("john@example.com")).thenReturn(true);
+
+        assertThrows(DuplicateApplicationException.class,
+                () -> applicationService.apply(request(90000, 750)));
+
+        verify(applicationRepository, never()).saveAndFlush(any());
+        verify(virtualCardRepository).existsByApplication_EmailIgnoreCase("john@example.com");
+        verify(virtualCardRepository, never()).save(any(VirtualCard.class));
     }
 }

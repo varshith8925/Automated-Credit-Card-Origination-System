@@ -29,6 +29,10 @@ public class ApplicationService {
 
     @Transactional
     public ApplicationResponse apply(ApplicationRequest request) {
+        if (virtualCardRepository.existsByApplication_EmailIgnoreCase(request.email().trim())) {
+            throw new DuplicateApplicationException("You already have a card linked to this email address.");
+        }
+
         String nationalId = request.nationalId().trim().toUpperCase(Locale.ROOT);
 
         if (applicationRepository.existsByNationalIdAndStatus(nationalId, ApplicationStatus.APPROVED)) {
@@ -40,7 +44,7 @@ public class ApplicationService {
 
         Application application = new Application();
         application.setApplicantName(request.applicantName().trim());
-        application.setEmail(request.email());
+        application.setEmail(request.email().trim());
         application.setNationalId(nationalId);
         application.setAnnualIncome(request.annualIncome());
         application.setCreditScore(request.creditScore());

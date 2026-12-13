@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -28,6 +29,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(CardNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(CardNotFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatus(ResponseStatusException ex,
+                                                               HttpServletRequest request) {
+        HttpStatusCode status = ex.getStatusCode();
+        HttpStatus resolved = HttpStatus.resolve(status.value());
+        String message = ex.getReason();
+        if (message == null || message.isBlank()) {
+            message = resolved == null ? "Request failed" : resolved.getReasonPhrase();
+        }
+        String error = resolved == null ? "Request failed" : resolved.getReasonPhrase();
+        ErrorResponse body = new ErrorResponse(Instant.now(), status.value(), error, message,
+                request.getRequestURI(), null);
+        return ResponseEntity.status(status).body(body);
     }
 
     // Two simultaneous requests can both pass the service check; the database index stops the second
