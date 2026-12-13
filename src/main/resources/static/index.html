@@ -1,28 +1,487 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>T.I.M.E. | Spring Boot API</title>
-    <link rel="icon" type="image/png" href="/time-logo.png" />
-    <link rel="stylesheet" href="/t4e-landing.css" />
-  </head>
-  <body>
-    <div class="t4e-page">
-      <header class="t4e-brand">
-        <img src="/time-logo.png" alt="T.I.M.E. logo" />
-        <p class="t4e-mark">T.I.M.E.</p>
-        <p class="t4e-name">Triumphant Institute of Management Education</p>
-      </header>
-      <main class="t4e-card">
-        <span class="t4e-status">Running</span>
-        <h1>Your Spring Boot API is live</h1>
-        <p>Edit <code>src/main/java/com/example/demo/HelloController.java</code> — DevTools restarts the app when you recompile. This page is <code>src/main/resources/static/index.html</code>.</p>
-        <ul class="t4e-links">
-          <li><a href="/api/hello">GET /api/hello</a></li>
-        </ul>
-      </main>
-      <p class="t4e-footer">T.I.M.E. Development Environment</p>
-    </div>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Cardline | Credit card application</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233c;
+      --muted: #68758d;
+      --line: #e1e7f0;
+      --paper: #fff;
+      --canvas: #f5f7fb;
+      --blue: #315ee8;
+      --blue-dark: #2349c4;
+      --green: #14845c;
+      --red: #b42332;
+      --shadow: 0 18px 50px rgba(27, 45, 82, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 11px; align-items: center; color: var(--ink); text-decoration: none; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+      color: #fff; background: var(--blue);
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
+    .secure-label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 7px; }
+    .secure-label svg { width: 15px; color: var(--green); }
+
+    main { padding: 45px 0 76px; }
+    .intro { max-width: 690px; margin-bottom: 30px; }
+    .eyebrow { color: var(--blue); text-transform: uppercase; font-weight: 750; letter-spacing: .12em; font-size: 11px; }
+    h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.12; letter-spacing: -.045em; margin: 11px 0 12px; }
+    .intro p { color: var(--muted); margin: 0; font-size: 16px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .75fr); gap: 24px; align-items: start; }
+    .panel, .aside-card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .panel { padding: clamp(22px, 4vw, 36px); }
+    .panel-head { margin-bottom: 25px; }
+    .panel-head h2 { font-size: 20px; letter-spacing: -.025em; margin: 0 0 5px; }
+    .panel-head p { color: var(--muted); margin: 0; font-size: 14px; }
+
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 7px; }
+    input {
+      width: 100%; height: 47px; border: 1px solid #d5dce8; border-radius: 9px;
+      padding: 0 13px; color: var(--ink); background: #fff; outline: none;
+      transition: border-color .16s, box-shadow .16s;
+    }
+    input::placeholder { color: #9aa5b7; }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(49, 94, 232, .12); }
+    input[aria-invalid="true"] { border-color: var(--red); }
+    .hint, .field-error { font-size: 12px; margin: 6px 0 0; }
+    .hint { color: var(--muted); }
+    .field-error { color: var(--red); min-height: 0; }
+    .field-error:empty { display: none; }
+
+    .notice { margin: 18px 0 0; padding: 12px 14px; border-radius: 9px; font-size: 13px; }
+    .notice[hidden] { display: none; }
+    .notice.error { color: #8c1d29; background: #fff0f1; border: 1px solid #f4c9cd; }
+    .notice.success { color: #126a4b; background: #eaf8f1; border: 1px solid #c5ead8; }
+
+    .primary, .secondary {
+      min-height: 47px; border-radius: 9px; padding: 0 18px; font-weight: 700;
+      transition: background .15s, transform .15s, border-color .15s;
+    }
+    .primary { color: #fff; background: var(--blue); border: 1px solid var(--blue); }
+    .primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .primary:active, .secondary:active { transform: translateY(1px); }
+    .primary:disabled { opacity: .65; cursor: wait; }
+    .secondary { color: var(--ink); background: #fff; border: 1px solid var(--line); }
+    .secondary:hover { border-color: #9ba9be; }
+    .submit-row { display: flex; gap: 12px; align-items: center; margin-top: 24px; }
+    .submit-row .primary { min-width: 180px; }
+    .spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border: 2px solid rgba(255,255,255,.55); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .aside-card { padding: 25px; box-shadow: none; }
+    .aside-card h3 { margin: 0 0 20px; font-size: 15px; }
+    .steps { display: grid; gap: 19px; }
+    .step { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+    .step-number { width: 29px; height: 29px; display: grid; place-items: center; color: var(--blue); background: #edf1ff; border-radius: 9px; font-size: 12px; font-weight: 750; }
+    .step strong { display: block; font-size: 13px; margin: 1px 0 3px; }
+    .step p { margin: 0; color: var(--muted); font-size: 12px; }
+    .privacy-note { margin-top: 22px; padding-top: 17px; border-top: 1px solid var(--line); display: flex; gap: 9px; color: var(--muted); font-size: 12px; }
+    .privacy-note svg { flex: 0 0 16px; color: var(--green); }
+
+    .result-head { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+    .result-icon { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; color: var(--green); background: #e8f7f0; border-radius: 13px; }
+    .result-icon.rejected { color: #a23a3a; background: #fff0f0; }
+    .result-icon svg { width: 21px; height: 21px; }
+    .result-head h2 { margin: 0; font-size: 20px; }
+    .result-head p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .virtual-card {
+      min-height: 190px; overflow: hidden; position: relative; border-radius: 16px; padding: 23px;
+      color: #fff; background: linear-gradient(125deg, #253fa6 0%, #456df1 55%, #7394ff 100%);
+      box-shadow: 0 14px 28px rgba(49, 94, 232, .22);
+    }
+    .virtual-card::before, .virtual-card::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; pointer-events: none; }
+    .virtual-card::before { width: 260px; height: 260px; right: -74px; top: -158px; }
+    .virtual-card::after { width: 240px; height: 240px; right: -25px; bottom: -182px; }
+    .card-label { position: relative; color: rgba(255,255,255,.76); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; font-weight: 700; }
+    .card-tier { position: relative; margin-top: 8px; font-size: 26px; font-weight: 750; letter-spacing: -.03em; }
+    .card-limit-label { position: relative; margin-top: 20px; color: rgba(255,255,255,.76); font-size: 11px; }
+    .card-limit { position: relative; font-size: 19px; font-weight: 700; }
+    .card-footer { position: absolute; right: 22px; bottom: 21px; font-size: 10px; color: rgba(255,255,255,.75); }
+    .application-ref { margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .application-ref strong { color: var(--ink); font-weight: 650; }
+    .rejection-box { border: 1px solid #f1d0d2; background: #fff7f7; border-radius: 12px; padding: 16px; color: #71343a; }
+    .rejection-box strong { display: block; margin-bottom: 4px; color: #862c35; font-size: 13px; }
+    .rejection-box p { margin: 0; font-size: 14px; }
+    .activation { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 23px; }
+    .activation h3 { font-size: 16px; margin: 0 0 5px; }
+    .activation > p { font-size: 13px; color: var(--muted); margin: 0 0 17px; }
+    .activation .field { max-width: 330px; }
+    .activation .submit-row { margin-top: 17px; }
+    .activation-success { color: var(--green); font-size: 14px; font-weight: 650; margin: 0; }
+    .back-row { margin-top: 22px; }
+    [hidden] { display: none !important; }
+
+    footer { border-top: 1px solid var(--line); padding: 20px 0 28px; color: #8a95a8; font-size: 12px; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 32px, 600px); }
+      .topbar { height: 70px; }
+      main { padding: 34px 0 54px; }
+      .layout { grid-template-columns: 1fr; }
+      .aside-card { order: 2; }
+    }
+    @media (max-width: 480px) {
+      .shell { width: calc(100% - 28px); }
+      .secure-label { font-size: 11px; }
+      .fields { grid-template-columns: 1fr; gap: 14px; }
+      .field.wide { grid-column: auto; }
+      .submit-row { align-items: stretch; flex-direction: column; }
+      .submit-row .primary { width: 100%; }
+      .panel { padding: 21px 17px; border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Cardline home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M7 15h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span>cardline</span>
+      </a>
+      <span class="secure-label">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.4c0 3.8-2.5 6.7-6 8.1-3.5-1.4-6-4.3-6-8.1V5l6-2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="m7.4 9.8 1.7 1.7 3.6-3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Secure application
+      </span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Credit, made clear</div>
+        <h1>A card that moves<br>with you.</h1>
+        <p>Apply in a few simple steps. We'll review your details and show your decision right away.</p>
+      </section>
+
+      <div class="layout">
+        <section class="panel" aria-live="polite">
+          <form id="application-form" novalidate>
+            <div class="panel-head">
+              <h2>Start your application</h2>
+              <p>Enter your details as they appear on your documents.</p>
+            </div>
+            <div class="fields">
+              <div class="field wide">
+                <label for="applicantName">Full name</label>
+                <input id="applicantName" name="applicantName" type="text" autocomplete="name" maxlength="100" placeholder="e.g. Alex Morgan" required>
+                <p class="field-error" id="applicantName-error"></p>
+              </div>
+              <div class="field">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="email" maxlength="255" placeholder="you@example.com" required>
+                <p class="field-error" id="email-error"></p>
+              </div>
+              <div class="field">
+                <label for="nationalId">National ID</label>
+                <input id="nationalId" name="nationalId" type="text" autocomplete="off" maxlength="30" placeholder="Enter your national ID" required>
+                <p class="field-error" id="nationalId-error"></p>
+              </div>
+              <div class="field">
+                <label for="annualIncome">Annual income</label>
+                <input id="annualIncome" name="annualIncome" type="number" inputmode="decimal" min="0.01" max="9999999999999.99" step="0.01" placeholder="0.00" required>
+                <p class="hint">Enter an amount greater than 0.</p>
+                <p class="field-error" id="annualIncome-error"></p>
+              </div>
+              <div class="field">
+                <label for="creditScore">Credit score</label>
+                <input id="creditScore" name="creditScore" type="number" inputmode="numeric" min="300" max="850" step="1" placeholder="300-850" required>
+                <p class="field-error" id="creditScore-error"></p>
+              </div>
+            </div>
+            <div class="notice error" id="application-error" role="alert" hidden></div>
+            <div class="submit-row">
+              <button class="primary" id="application-submit" type="submit">Review my application <span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </form>
+
+          <section id="result-view" hidden>
+            <div class="result-head">
+              <span class="result-icon" id="result-icon" aria-hidden="true"></span>
+              <div>
+                <h2 id="result-title"></h2>
+                <p id="result-subtitle"></p>
+              </div>
+            </div>
+            <div id="approved-result" hidden>
+              <div class="virtual-card" aria-label="Virtual card details">
+                <div class="card-label">Your virtual card</div>
+                <div class="card-tier" id="card-tier"></div>
+                <div class="card-limit-label">Credit limit</div>
+                <div class="card-limit" id="card-limit"></div>
+                <div class="card-footer">CARDLINE</div>
+              </div>
+              <p class="application-ref">Application reference: <strong id="application-id"></strong></p>
+              <form class="activation" id="activation-form" novalidate>
+                <h3>Activate your card</h3>
+                <p>Choose a secure 4-digit PIN to activate your card.</p>
+                <div class="field">
+                  <label for="cardId">Card ID</label>
+                  <input id="cardId" name="cardId" type="text" readonly aria-readonly="true">
+                </div>
+                <div class="field" style="margin-top: 15px;">
+                  <label for="pin">4-digit PIN</label>
+                  <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="----" aria-describedby="pin-hint pin-error" required>
+                  <p class="hint" id="pin-hint">Use exactly four digits. Your PIN is sent securely and is not saved.</p>
+                  <p class="field-error" id="pin-error"></p>
+                </div>
+                <div class="notice error" id="activation-error" role="alert" hidden></div>
+                <div class="submit-row">
+                  <button class="primary" id="activation-submit" type="submit">Activate card <span aria-hidden="true">&rarr;</span></button>
+                </div>
+              </form>
+              <p class="activation-success" id="activation-success" role="status" hidden></p>
+            </div>
+            <div class="rejection-box" id="rejected-result" hidden>
+              <strong>Application decision</strong>
+              <p id="rejection-reason"></p>
+            </div>
+            <div class="notice error" id="result-error" role="alert" hidden></div>
+            <div class="back-row"><button type="button" class="secondary" id="new-application">Start a new application</button></div>
+          </section>
+        </section>
+
+        <aside class="aside-card">
+          <h3>What happens next</h3>
+          <div class="steps">
+            <div class="step"><span class="step-number">01</span><div><strong>Tell us about yourself</strong><p>Share a few details so we can review your application.</p></div></div>
+            <div class="step"><span class="step-number">02</span><div><strong>Get an instant decision</strong><p>Your application is checked and the result appears here.</p></div></div>
+            <div class="step"><span class="step-number">03</span><div><strong>Activate your card</strong><p>If approved, set a PIN to activate your virtual card.</p></div></div>
+          </div>
+          <div class="privacy-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 16 5v4.4c0 3.8-2.5 6.7-6 8.1-3.5-1.4-6-4.3-6-8.1V5l6-2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="m7.4 9.8 1.7 1.7 3.6-3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Your information is used to process this application. Your PIN is never stored in this page.
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer>Cardline - Credit card origination</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var applicationForm = document.getElementById("application-form");
+      var activationForm = document.getElementById("activation-form");
+      var applicationSubmit = document.getElementById("application-submit");
+      var activationSubmit = document.getElementById("activation-submit");
+      var currency = new Intl.NumberFormat(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+      var applicationFields = ["applicantName", "email", "nationalId", "annualIncome", "creditScore"];
+
+      function showNotice(element, message) {
+        element.textContent = message;
+        element.hidden = false;
+      }
+
+      function hideNotice(element) {
+        element.textContent = "";
+        element.hidden = true;
+      }
+
+      function clearFieldErrors(names) {
+        names.forEach(function (name) {
+          var input = document.getElementById(name);
+          var error = document.getElementById(name + "-error");
+          if (input) input.removeAttribute("aria-invalid");
+          if (error) error.textContent = "";
+        });
+      }
+
+      function setFieldError(name, message) {
+        var input = document.getElementById(name);
+        var error = document.getElementById(name + "-error");
+        if (!input || !error) return;
+        input.setAttribute("aria-invalid", "true");
+        error.textContent = message;
+      }
+
+      function setLoading(button, loading, text) {
+        button.disabled = loading;
+        button.innerHTML = loading ? '<span class="spinner" aria-hidden="true"></span>' + text : text + ' <span aria-hidden="true">&rarr;</span>';
+      }
+
+      async function responseBody(response) {
+        try {
+          return await response.json();
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function showResultIcon(approved) {
+        var icon = document.getElementById("result-icon");
+        icon.classList.toggle("rejected", !approved);
+        icon.innerHTML = approved
+          ? '<svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 4h.01M10.3 3.9 2.6 17.2A1.8 1.8 0 0 0 4.2 20h15.6a1.8 1.8 0 0 0 1.6-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+
+      applicationForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearFieldErrors(applicationFields);
+        hideNotice(document.getElementById("application-error"));
+
+        if (!applicationForm.reportValidity()) return;
+
+        var income = Number(document.getElementById("annualIncome").value);
+        var score = Number(document.getElementById("creditScore").value);
+        if (!Number.isFinite(income) || income <= 0) {
+          setFieldError("annualIncome", "Annual income must be greater than 0.");
+          return;
+        }
+        if (!Number.isInteger(score) || score < 300 || score > 850) {
+          setFieldError("creditScore", "Credit score must be between 300 and 850.");
+          return;
+        }
+
+        var payload = {
+          applicantName: document.getElementById("applicantName").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          nationalId: document.getElementById("nationalId").value.trim(),
+          annualIncome: document.getElementById("annualIncome").value,
+          creditScore: score
+        };
+        if (!payload.applicantName || !payload.email || !payload.nationalId) {
+          showNotice(document.getElementById("application-error"), "Please complete all required fields.");
+          return;
+        }
+
+        setLoading(applicationSubmit, true, "Submitting application");
+        try {
+          var response = await fetch("api/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          var data = await responseBody(response);
+          if (!response.ok) {
+            var message = typeof data.message === "string" ? data.message : "We couldn't submit your application. Please try again.";
+            if (data.fieldErrors && typeof data.fieldErrors === "object") {
+              Object.keys(data.fieldErrors).forEach(function (field) {
+                var fieldMessage = data.fieldErrors[field];
+                if (typeof fieldMessage === "string") setFieldError(field, fieldMessage);
+              });
+            }
+            showNotice(document.getElementById("application-error"), message);
+            return;
+          }
+
+          if (data.status !== "APPROVED" && data.status !== "REJECTED") {
+            showNotice(document.getElementById("application-error"), "The server returned an unrecognized application result. Please contact support.");
+            return;
+          }
+          displayResult(data);
+        } catch (error) {
+          showNotice(document.getElementById("application-error"), "We couldn't reach the application service. Check your connection and try again.");
+        } finally {
+          setLoading(applicationSubmit, false, "Review my application");
+        }
+      });
+
+      function displayResult(data) {
+        var approved = data.status === "APPROVED";
+        applicationForm.hidden = true;
+        document.getElementById("result-view").hidden = false;
+        document.getElementById("result-title").textContent = approved ? "You're approved!" : "Application not approved";
+        document.getElementById("result-subtitle").textContent = approved ? "Your application has been approved." : "Thank you for applying. See the decision below.";
+        document.getElementById("approved-result").hidden = !approved;
+        document.getElementById("rejected-result").hidden = approved;
+        document.getElementById("application-id").textContent = data.applicationId == null ? "-" : String(data.applicationId);
+        hideNotice(document.getElementById("result-error"));
+        showResultIcon(approved);
+
+        if (approved) {
+          document.getElementById("card-tier").textContent = data.cardTier == null ? "Card approved" : String(data.cardTier);
+          var numericLimit = Number(data.creditLimit);
+          document.getElementById("card-limit").textContent = Number.isFinite(numericLimit) ? currency.format(numericLimit) : String(data.creditLimit || "-");
+          document.getElementById("cardId").value = data.cardId == null ? "" : String(data.cardId);
+          document.getElementById("activation-form").hidden = data.cardId == null;
+          document.getElementById("activation-success").hidden = true;
+          document.getElementById("activation-success").textContent = "";
+          if (data.cardId == null) {
+            showNotice(document.getElementById("result-error"), "The approval response did not include a card ID, so activation is unavailable. Please contact support.");
+          }
+        } else {
+          document.getElementById("rejection-reason").textContent = typeof data.rejectionReason === "string" && data.rejectionReason
+            ? data.rejectionReason
+            : "Your application did not meet the current approval criteria.";
+        }
+      }
+
+      activationForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        clearFieldErrors(["pin"]);
+        hideNotice(document.getElementById("activation-error"));
+        var pinInput = document.getElementById("pin");
+        var pin = pinInput.value;
+        if (!/^[0-9]{4}$/.test(pin)) {
+          setFieldError("pin", "PIN must be exactly 4 digits.");
+          pinInput.focus();
+          return;
+        }
+
+        var cardId = document.getElementById("cardId").value;
+        setLoading(activationSubmit, true, "Activating card");
+        try {
+          var response = await fetch("api/cards/" + encodeURIComponent(cardId) + "/activate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ pin: pin })
+          });
+          var data = await responseBody(response);
+          if (!response.ok) {
+            showNotice(document.getElementById("activation-error"), typeof data.message === "string" ? data.message : "We couldn't activate your card. Please try again.");
+            return;
+          }
+          document.getElementById("activation-success").textContent = typeof data.message === "string" ? data.message : "Your card is now active.";
+          document.getElementById("activation-success").hidden = false;
+          activationForm.hidden = true;
+        } catch (error) {
+          showNotice(document.getElementById("activation-error"), "We couldn't reach the card service. Check your connection and try again.");
+        } finally {
+          pinInput.value = "";
+          setLoading(activationSubmit, false, "Activate card");
+        }
+      });
+
+      document.getElementById("new-application").addEventListener("click", function () {
+        document.getElementById("result-view").hidden = true;
+        applicationForm.hidden = false;
+        applicationForm.reset();
+        activationForm.reset();
+        clearFieldErrors(applicationFields.concat(["pin"]));
+        hideNotice(document.getElementById("application-error"));
+        hideNotice(document.getElementById("activation-error"));
+        document.getElementById("activation-success").hidden = true;
+        applicationForm.querySelector("input").focus();
+      });
+    }());
+  </script>
+</body>
 </html>
